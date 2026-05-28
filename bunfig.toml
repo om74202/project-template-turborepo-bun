@@ -1,0 +1,4 @@
+[install]
+registry = "https://registry.npmjs.org/"
+minimumReleaseAge = 0
+linker = "hoisted"

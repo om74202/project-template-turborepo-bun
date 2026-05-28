@@ -1,0 +1,9 @@
+node_modules
+.next
+.turbo
+dist
+build
+coverage
+bun.lock
+packages/db/generated
+packages/db/prisma/migrations
