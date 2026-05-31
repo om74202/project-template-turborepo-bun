@@ -1,49 +1,55 @@
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import argon2 from "argon2";
-import {PrismaAdapter} from "@next-auth/prisma-adapter";
-import {prisma} from "@repo/db";
 import Credentials from "next-auth/providers/credentials";
+import argon2 from "argon2";
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { prisma } from "@repo/db";
+import { credentialsLoginSchema } from "@repo/zod";
+import { normalizeIdentifier } from "./auth-identifier";
 
-export const {handlers,auth,signIn,signOut}=NextAuth({
-    adapter:PrismaAdapter(prisma),
-    providers:[
-        GoogleProvider({
-            clientId:process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret:process.env.GOOGLE_CLIENT_SECRET as string,
-        }),
-        Credentials({
-            name:"Emails or Phone login",
-            credentials:{
-                identifier:{},
-                password:{}
-            },
-            async authorize(credentials){
-                const identifier=String(credentials?.identifier || "").trim();
-                const password=String(credentials?.password || "");
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter: PrismaAdapter(prisma),
+  session: { strategy: "database", maxAge: 24 * 60 * 60 },
+  pages: {
+    signIn: "/auth/login",
+  },
+  providers: [
+    GoogleProvider({
+      clientId:
+        process.env.AUTH_GOOGLE_ID ?? process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret:
+        process.env.AUTH_GOOGLE_SECRET ?? process.env.GOOGLE_CLIENT_SECRET ?? "",
+    }),
+    Credentials({
+      name: "Email or phone",
+      credentials: {
+        identifier: {},
+        password: {},
+      },
+      async authorize(credentials) {
+        const parsed = credentialsLoginSchema.safeParse({
+          identifier: String(credentials?.identifier ?? ""),
+          password: String(credentials?.password ?? ""),
+        });
 
-                if(!identifier || !password) return null;
+        if (!parsed.success) return null;
 
-                const user=await prisma.user.findFirst({
-                    where:{
-                        OR:[
-                            {email:identifier},
-                            {phoneNumber:identifier}
-                        ]
-                    }
-                })
-                
-                if(!user || !user.password) return null;
+        const identifier = normalizeIdentifier(parsed.data.identifier);
+        const password = parsed.data.password;
 
-                const isValid=await argon2.verify(user.password,password);
+        const user = await prisma.user.findFirst({
+          where: {
+            OR: [{ email: identifier }, { phoneNumber: identifier }],
+          },
+        });
 
-                if(!isValid) return null;
+        if (!user?.password) return null;
 
-                return user;
-            },
+        const isValid = await argon2.verify(user.password, password);
+        if (!isValid) return null;
 
-                
-
-        }),
-    ]
-})
+        return user;
+      },
+    }),
+  ],
+});

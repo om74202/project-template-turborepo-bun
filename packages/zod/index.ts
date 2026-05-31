@@ -1,16 +1,29 @@
-import {z} from "zod"
+import { z } from "zod";
 
-export const userSchema=z.object({
-    name:z.string().min(2,"Name must be at least 2 characters long").max(100,"Name must be less than 100 characters long"),
-    email:z.string().email("Invalid email address").optional(),
-    password:z.string().min(6,"Password must be at least 6 characters long").max(100,"Password must be less than 100 characters long").optional(),
-    phoneNumber:z.string().optional(),
-})
+export const phoneNumberSchema = z
+  .string()
+  .regex(/^\+?[0-9]{10,15}$/, "Invalid phone number");
 
-export const identifierSchema = z.union([
-  z.string().email(),
-  z.string().regex(/^\+?[0-9]{10,15}$/, "Invalid phone number"),
-]);
+export const emailSchema = z.string().email("Invalid email address");
+
+export const identifierSchema = z.union([emailSchema, phoneNumberSchema]);
+
+export const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(72, "Password is too long");
+
+export const otpSchema = z.string().regex(/^[0-9]{6}$/, "OTP must be 6 digits");
+
+export const userSchema = z.object({
+  name: z
+    .string()
+    .min(2, "Name must be at least 2 characters long")
+    .max(100, "Name must be less than 100 characters long"),
+  email: emailSchema.optional(),
+  password: passwordSchema.optional(),
+  phoneNumber: phoneNumberSchema.optional(),
+});
 
 export const requestOtpSchema = z.object({
   identifier: identifierSchema,
@@ -18,21 +31,26 @@ export const requestOtpSchema = z.object({
 
 export const verifyOtpSchema = z.object({
   identifier: identifierSchema,
-  otp: z.string().regex(/^[0-9]{6}$/, "OTP must be 6 digits"),
+  otp: otpSchema,
 });
 
 export const setPasswordSchema = z.object({
   identifier: identifierSchema,
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(72, "Password is too long"),
+  token: z.string().min(16, "Invalid verification token"),
+  password: passwordSchema,
 });
 
+export const resetPasswordSchema = setPasswordSchema;
 
-export const phoneNumberSchema=z.string().min(10,"Phone number must be at least 10 digits long").max(15,"Phone number must be less than 15 digits long")
-export type UserType=z.infer<typeof userSchema>
-export type IdentifierType=z.infer<typeof identifierSchema>
-export type RequestOtpType=z.infer<typeof requestOtpSchema>
-export type VerifyOtpType=z.infer<typeof verifyOtpSchema>
-export type SetPasswordType=z.infer<typeof setPasswordSchema>
+export const credentialsLoginSchema = z.object({
+  identifier: identifierSchema,
+  password: passwordSchema,
+});
+
+export type UserType = z.infer<typeof userSchema>;
+export type IdentifierType = z.infer<typeof identifierSchema>;
+export type RequestOtpType = z.infer<typeof requestOtpSchema>;
+export type VerifyOtpType = z.infer<typeof verifyOtpSchema>;
+export type SetPasswordType = z.infer<typeof setPasswordSchema>;
+export type ResetPasswordType = z.infer<typeof resetPasswordSchema>;
+export type CredentialsLoginType = z.infer<typeof credentialsLoginSchema>;
