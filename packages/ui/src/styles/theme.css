@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ffffff;
+  --foreground: #111827;
+
+  --card: #ffffff;
+  --border: #e5e7eb;
+
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+
+  --heading: #111827;
+  --subheading: #4b5563;
+
+  --button: #2563eb;
+  --button-hover: #1d4ed8;
+  --button-foreground: #ffffff;
+}
+
+.dark {
+  --bg: #020617;
+  --foreground: #f8fafc;
+
+  --card: #0f172a;
+  --border: #1e293b;
+
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --heading: #f8fafc;
+  --subheading: #cbd5e1;
+
+  --button: #3b82f6;
+  --button-hover: #2563eb;
+  --button-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-heading: var(--heading);
+  --color-subheading: var(--subheading);
+
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-button-foreground: var(--button-foreground);
+}
+
+body {
+  background: var(--bg);
+  color: var(--foreground);
+}

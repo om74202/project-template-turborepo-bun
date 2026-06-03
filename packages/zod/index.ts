@@ -47,6 +47,19 @@ export const credentialsLoginSchema = z.object({
   password: passwordSchema,
 });
 
+export const billingPlanSchema = z.enum(["monthly", "yearly", "lifetime"]);
+
+export const paymentProviderSchema = z.enum(["stripe", "razorpay"]);
+
+export const createCheckoutSchema = z.object({
+  plan: billingPlanSchema,
+  provider: paymentProviderSchema.optional(),
+});
+
+export const cancelSubscriptionSchema = z.object({
+  subscriptionId: z.string().min(1, "Subscription id is required"),
+});
+
 export type UserType = z.infer<typeof userSchema>;
 export type IdentifierType = z.infer<typeof identifierSchema>;
 export type RequestOtpType = z.infer<typeof requestOtpSchema>;
@@ -54,3 +67,7 @@ export type VerifyOtpType = z.infer<typeof verifyOtpSchema>;
 export type SetPasswordType = z.infer<typeof setPasswordSchema>;
 export type ResetPasswordType = z.infer<typeof resetPasswordSchema>;
 export type CredentialsLoginType = z.infer<typeof credentialsLoginSchema>;
+export type BillingPlanType = z.infer<typeof billingPlanSchema>;
+export type PaymentProviderType = z.infer<typeof paymentProviderSchema>;
+export type CreateCheckoutType = z.infer<typeof createCheckoutSchema>;
+export type CancelSubscriptionType = z.infer<typeof cancelSubscriptionSchema>;
