@@ -60,6 +60,24 @@ export const cancelSubscriptionSchema = z.object({
   subscriptionId: z.string().min(1, "Subscription id is required"),
 });
 
+export const fileAssetKindSchema = z.enum(["avatar", "document"]);
+
+export const createUploadIntentSchema = z.object({
+  fileName: z.string().min(1, "File name is required").max(255),
+  contentType: z.string().min(1, "Content type is required").max(255),
+  size: z.number().int().positive().max(25 * 1024 * 1024),
+  kind: fileAssetKindSchema,
+  checksum: z.string().max(255).optional(),
+});
+
+export const completeUploadSchema = z.object({
+  fileId: z.string().min(1, "File id is required"),
+});
+
+export const attachAvatarSchema = z.object({
+  fileId: z.string().min(1, "File id is required"),
+});
+
 export type UserType = z.infer<typeof userSchema>;
 export type IdentifierType = z.infer<typeof identifierSchema>;
 export type RequestOtpType = z.infer<typeof requestOtpSchema>;
@@ -71,3 +89,7 @@ export type BillingPlanType = z.infer<typeof billingPlanSchema>;
 export type PaymentProviderType = z.infer<typeof paymentProviderSchema>;
 export type CreateCheckoutType = z.infer<typeof createCheckoutSchema>;
 export type CancelSubscriptionType = z.infer<typeof cancelSubscriptionSchema>;
+export type FileAssetKindType = z.infer<typeof fileAssetKindSchema>;
+export type CreateUploadIntentType = z.infer<typeof createUploadIntentSchema>;
+export type CompleteUploadType = z.infer<typeof completeUploadSchema>;
+export type AttachAvatarType = z.infer<typeof attachAvatarSchema>;

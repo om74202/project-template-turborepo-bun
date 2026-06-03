@@ -29,6 +29,7 @@ model User {
   billingProfile BillingProfile?
   subscriptions  BillingSubscription[]
   payments       PaymentRecord[]
+  files          FileAsset[]
 }
 
 enum LastLogin {
@@ -181,4 +182,43 @@ model PaymentRecord {
   updatedAt         DateTime        @updatedAt
   user              User            @relation(fields: [userId], references: [id])
   billingProfile    BillingProfile  @relation(fields: [billingProfileId], references: [id])
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+}
+
+enum FileAssetKind {
+  AVATAR
+  DOCUMENT
+}
+
+enum FileAssetStatus {
+  PENDING
+  READY
+  DELETED
+}
+
+model FileAsset {
+  id              String           @id @default(cuid())
+  ownerId         String
+  provider        StorageProvider
+  kind            FileAssetKind
+  status          FileAssetStatus  @default(PENDING)
+  bucket          String
+  objectKey       String           @unique
+  fileName        String
+  contentType     String
+  size            Int
+  checksum        String?
+  uploadedAt      DateTime?
+  attachedAt      DateTime?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  owner           User             @relation(fields: [ownerId], references: [id])
+
+  @@index([ownerId, kind])
+  @@index([ownerId, status])
 }
