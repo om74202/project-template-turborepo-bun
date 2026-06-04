@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import "./globals.css";
+import {Providers} from "@/lib/recoil"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -32,7 +33,7 @@ export default function RootLayout({
     <html lang="en" className={cn("font-sans", geist.variable)}>
       <body className={cn(geistSans.variable, geistMono.variable)}>
         <TooltipProvider>
-          {children}
+          <Providers>{children}</Providers>
           <Toaster richColors />
         </TooltipProvider>
       </body>
