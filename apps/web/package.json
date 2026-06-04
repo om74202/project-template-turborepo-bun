@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
-    "check-types": "next typegen && tsc --noEmit",
+    "check-types": "next typegen && mkdir -p .next/types && test -f .next/types/cache-life.d.ts || printf \"export {};\n\" > .next/types/cache-life.d.ts && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

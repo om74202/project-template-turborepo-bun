@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { getServerSession, type NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import argon2 from "argon2";
@@ -7,7 +7,7 @@ import { prisma } from "@repo/db";
 import { credentialsLoginSchema } from "@repo/zod";
 import { normalizeIdentifier } from "./auth-identifier";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   session: { strategy: "database", maxAge: 24 * 60 * 60 },
   pages: {
@@ -61,4 +61,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-});
+};
+
+export function auth() {
+  return getServerSession(authOptions);
+}
+
+export default NextAuth(authOptions);

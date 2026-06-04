@@ -29,6 +29,46 @@ import {
 } from "./env";
 import { getRazorpayClient, getStripeClient } from "./providers";
 
+type RazorpayPaymentLink = {
+  id: string;
+  short_url: string;
+  [key: string]: unknown;
+};
+
+type RazorpaySubscription = {
+  id: string;
+  short_url: string;
+  status?: string;
+  current_start?: number;
+  current_end?: number;
+  [key: string]: unknown;
+};
+
+type RazorpayClient = {
+  paymentLink: {
+    create(input: Record<string, unknown>): Promise<RazorpayPaymentLink>;
+  };
+  subscriptions: {
+    create(input: Record<string, unknown>): Promise<RazorpaySubscription>;
+    cancel(
+      subscriptionId: string,
+      input: { cancel_at_cycle_end: 1 },
+    ): Promise<unknown>;
+  };
+};
+
+type RazorpayWebhookEntity = Record<string, unknown> & {
+  id?: string;
+  status?: string;
+  current_start?: number;
+  current_end?: number;
+};
+
+type RazorpayWebhookEvent = {
+  event: string;
+  payload: Record<string, { entity: RazorpayWebhookEntity }>;
+};
+
 const PLAN_TO_ENUM: Record<BillingPlanSlug, BillingPlan> = {
   monthly: BillingPlan.MONTHLY,
   yearly: BillingPlan.YEARLY,
@@ -247,7 +287,7 @@ async function createStripeCheckout(user: User, plan: BillingPlanSlug, profile: 
 }
 
 async function createRazorpayCheckout(user: User, plan: BillingPlanSlug, profile: BillingProfile) {
-  const razorpay = getRazorpayClient() as any;
+  const razorpay = getRazorpayClient() as unknown as RazorpayClient;
   const amount = getAmountForPlan(plan);
   const currency = getCurrency();
 
@@ -289,10 +329,10 @@ async function createRazorpayCheckout(user: User, plan: BillingPlanSlug, profile
         amount,
         currency,
         externalOrderId: paymentLink.id,
-        metadata: paymentLink,
+        metadata: toJsonValue(paymentLink),
       },
       update: {
-        metadata: paymentLink,
+        metadata: toJsonValue(paymentLink),
       },
     });
 
@@ -442,7 +482,7 @@ export async function cancelUserSubscription(userId: string, subscriptionId: str
       cancel_at_period_end: true,
     });
   } else {
-    const razorpay = getRazorpayClient() as any;
+    const razorpay = getRazorpayClient() as unknown as RazorpayClient;
     await razorpay.subscriptions.cancel(subscription.externalId, {
       cancel_at_cycle_end: 1,
     });
@@ -621,10 +661,7 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string) 
     throw new Error("Invalid Razorpay webhook signature");
   }
 
-  const event = JSON.parse(rawBody) as {
-    event: string;
-    payload: Record<string, { entity: any }>;
-  };
+  const event = JSON.parse(rawBody) as RazorpayWebhookEvent;
 
   switch (event.event) {
     case "subscription.activated":
@@ -647,7 +684,7 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string) 
           status,
           currentPeriodStart: unixToDate(entity.current_start),
           currentPeriodEnd: unixToDate(entity.current_end),
-          metadata: entity,
+          metadata: toJsonValue(entity),
         },
       });
 
@@ -681,10 +718,10 @@ export async function handleRazorpayWebhook(rawBody: string, signature: string) 
         data: {
           status: PaymentStatus.PAID,
           externalPaymentId: payment?.id ?? null,
-          metadata: {
+          metadata: toJsonValue({
             paymentLink,
             payment,
-          },
+          }),
         },
       });
 

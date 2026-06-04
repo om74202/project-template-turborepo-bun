@@ -1,159 +1,155 @@
-# Turborepo starter
+# Project Template
 
-This Turborepo starter is maintained by the Turborepo core team.
+A Turborepo starter for SaaS-style products with shared packages and a Next.js app that already includes:
 
-## Using this example
+- email/phone auth with OTP and password login
+- forgot-password flow with old-password reuse protection
+- billing foundation for Stripe and Razorpay
+- local and S3-compatible storage support
+- shared Zod validation and Prisma database package
+- shadcn/ui, motion, and shared UI components
+- Vitest-based workspace testing
 
-Run the following command:
+## Workspace Layout
 
-```sh
-npx create-turbo@latest
+- `apps/web`: main product app
+- `apps/docs`: docs or secondary app
+- `packages/db`: Prisma schema, generated client, DB helpers
+- `packages/zod`: shared schemas and request validation
+- `packages/ui`: shared component package
+- `scripts`: local infrastructure and seed scripts
+
+## Prerequisites
+
+- `bun` 1.3+
+- `Node.js` 18+
+- Docker for local Postgres/Redis helpers
+
+## Initial Setup
+
+1. Install dependencies:
+```bash
+bun install
 ```
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+2. Create env files:
+```bash
+cp apps/web/.env.example apps/web/.env.local
+cp packages/db/.env.example packages/db/.env
 ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
+3. Start local infrastructure if needed:
+```bash
+bun run scripts/database-start.js
+bun run scripts/redis-start.js
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+4. Generate Prisma client and run migrations:
+```bash
+cd packages/db
+bun run db:generate
+bun run db:migrate
+cd ../..
 ```
 
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+5. Seed demo data:
+```bash
+bun run seed
 ```
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+6. Start the apps:
+```bash
+bun run dev
 ```
 
-Without global `turbo`, use your package manager:
+## Demo Seed Account
 
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
+The seed script creates or updates a demo account:
+
+- email: `demo@example.com`
+- phone: `+919876543210`
+- password: `DemoPass@123`
+
+You can override these with:
+
+- `SEED_DEMO_EMAIL`
+- `SEED_DEMO_PHONE`
+- `SEED_DEMO_PASSWORD`
+- `SEED_DEMO_NAME`
+
+## Common Commands
+
+```bash
+bun run dev
+bun run lint
+bun run check-types
+bun run test
+bun run test:coverage
+bun run build
+bun run verify
+bun run seed
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+`bun run verify` runs the main local quality gate:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+- lint
+- type-checks
+- tests
+- build
 
-```sh
-turbo dev --filter=web
-```
+## Environment Files
 
-Without global `turbo`:
+### Web App
 
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
+Use [apps/web/.env.example](/home/om-mishra/Desktop/projects/project-template/apps/web/.env.example) as the template for:
 
-### Remote Caching
+- auth secrets and OAuth keys
+- database and Redis connections
+- Stripe and Razorpay test/live keys
+- local or S3-compatible storage configuration
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### Database Package
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+Use [packages/db/.env.example](/home/om-mishra/Desktop/projects/project-template/packages/db/.env.example) for the Prisma database connection.
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+## Payments
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+The billing layer supports:
 
-```sh
-cd my-turborepo
-turbo login
-```
+- `monthly`
+- `yearly`
+- `lifetime`
+- free-trial gating before checkout
 
-Without global `turbo`, use your package manager:
+Provider selection is controlled by env flags:
 
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
+- `PAYMENT_PROVIDER_DEFAULT=stripe|razorpay`
+- `PAYMENT_ENVIRONMENT=development|production`
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+You still need to configure your real Stripe price IDs and Razorpay plan IDs before production use.
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+## Storage
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+The storage layer supports:
 
-```sh
-turbo link
-```
+- `STORAGE_DRIVER=local` for development
+- `STORAGE_DRIVER=s3` for AWS S3, Cloudflare R2, MinIO, and similar services
+- signed upload and download URLs
+- avatar and document file flows
 
-Without global `turbo`:
+## Testing
 
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
+Vitest is configured for the workspace.
 
-## Useful Links
+Current test targets include:
 
-Learn more about the power of Turborepo:
+- shared Zod schema validation
+- identifier normalization helpers
+- signed URL token verification helpers
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Add more tests close to the package or app code they cover.
+
+## Notes
+
+- OTP delivery is structured and testable locally, but real email/SMS providers must still be wired for production.
+- Some newer infrastructure lives under versioned endpoints like `/api/v1/...`; older routes remain as working legacy routes.

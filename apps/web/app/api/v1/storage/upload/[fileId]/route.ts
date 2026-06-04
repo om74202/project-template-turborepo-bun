@@ -6,6 +6,11 @@ import { getStorageMaxFileSizeBytes } from "@/lib/storage/env";
 import { writeLocalUploadedFile } from "@/lib/storage/provider";
 import { verifyStorageToken } from "@/lib/storage/signer";
 
+type FileAssetLookup = {
+  id: string;
+  objectKey: string;
+};
+
 export const PUT = withApiHandler(async (req, context) => {
   const params = await context.params;
   const fileId = params?.fileId;
@@ -19,14 +24,24 @@ export const PUT = withApiHandler(async (req, context) => {
   const signature = url.searchParams.get("signature");
 
   if (!signature || Number.isNaN(expires)) {
-    throw new ApiError(401, "INVALID_UPLOAD_SIGNATURE", "Upload signature is missing or invalid");
+    throw new ApiError(
+      401,
+      "INVALID_UPLOAD_SIGNATURE",
+      "Upload signature is missing or invalid",
+    );
   }
 
   if (!verifyStorageToken("upload", fileId, expires, signature)) {
-    throw new ApiError(401, "INVALID_UPLOAD_SIGNATURE", "Upload signature is not valid");
+    throw new ApiError(
+      401,
+      "INVALID_UPLOAD_SIGNATURE",
+      "Upload signature is not valid",
+    );
   }
 
-  const file = await (prisma as any).fileAsset.findUnique({ where: { id: fileId } });
+  const file = await (
+    prisma as unknown as { fileAsset: { findUnique(args: { where: { id: string } }): Promise<FileAssetLookup | null> } }
+  ).fileAsset.findUnique({ where: { id: fileId } });
 
   if (!file) {
     throw new ApiError(404, "FILE_NOT_FOUND", "Upload target does not exist");
@@ -35,7 +50,11 @@ export const PUT = withApiHandler(async (req, context) => {
   const bytes = new Uint8Array(await req.arrayBuffer());
 
   if (bytes.byteLength > getStorageMaxFileSizeBytes()) {
-    throw new ApiError(400, "FILE_TOO_LARGE", "Uploaded file exceeds the configured limit");
+    throw new ApiError(
+      400,
+      "FILE_TOO_LARGE",
+      "Uploaded file exceeds the configured limit",
+    );
   }
 
   await writeLocalUploadedFile(file.objectKey, bytes);

@@ -9,7 +9,9 @@
     "check-types": "turbo run check-types",
     "test": "turbo run test",
     "test:watch": "turbo run test:watch",
-    "test:coverage": "turbo run test:coverage"
+    "test:coverage": "turbo run test:coverage",
+    "seed": "bun run scripts/seed.ts",
+    "verify": "bun run lint && bun run check-types && bun run test && bun run build"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.8",

@@ -1,12 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "../../../components/auth/auth-shell";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginPageFallback />}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+function LoginPageContent() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -74,6 +82,20 @@ export default function LoginPage() {
         <Link href="/auth/forgot-password">Forgot password?</Link>
       </p>
       {error && <p className="auth-error">{error}</p>}
+    </AuthShell>
+  );
+}
+
+function LoginPageFallback() {
+  return (
+    <AuthShell
+      title="Welcome back"
+      subtitle="Log in using your email or phone number and password."
+      alternateLabel="Need an account?"
+      alternateHref="/auth/signup"
+      alternateText="Sign up"
+    >
+      <div className="auth-status">Preparing login...</div>
     </AuthShell>
   );
 }

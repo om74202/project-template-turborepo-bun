@@ -5,7 +5,16 @@ import { withApiHandler } from "@/lib/api/handler";
 import { getStorageDriver } from "@/lib/storage/env";
 import { readLocalFile } from "@/lib/storage/provider";
 import { verifyStorageToken } from "@/lib/storage/signer";
-import { getOwnedFile, createDownloadUrl } from "@/lib/storage/service";
+import { createDownloadUrl, getOwnedFile } from "@/lib/storage/service";
+
+type OwnedFileLookup = {
+  id: string;
+  ownerId: string;
+  kind: "AVATAR" | "DOCUMENT";
+  fileName: string;
+  contentType: string;
+  objectKey: string;
+};
 
 export const GET = withApiHandler(async (req, context) => {
   const params = await context.params;
@@ -24,7 +33,10 @@ export const GET = withApiHandler(async (req, context) => {
   if (expiresParam && signature) {
     const expires = Number(expiresParam);
 
-    if (!Number.isNaN(expires) && verifyStorageToken("download", fileId, expires, signature)) {
+    if (
+      !Number.isNaN(expires) &&
+      verifyStorageToken("download", fileId, expires, signature)
+    ) {
       const file = await getOwnedFileById(fileId);
       userId = file.ownerId;
     }
@@ -56,7 +68,10 @@ export const GET = withApiHandler(async (req, context) => {
 
 async function getOwnedFileById(fileId: string) {
   const { prisma } = await import("@repo/db");
-  const file = await (prisma as any).fileAsset.findUnique({ where: { id: fileId } });
+
+  const file = await (
+    prisma as unknown as { fileAsset: { findUnique(args: { where: { id: string } }): Promise<OwnedFileLookup | null> } }
+  ).fileAsset.findUnique({ where: { id: fileId } });
 
   if (!file) {
     throw new ApiError(404, "FILE_NOT_FOUND", "Requested file was not found");
